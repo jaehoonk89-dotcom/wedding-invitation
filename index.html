@@ -743,16 +743,16 @@ var NOLOITER=(function(){
 })();
 for(var rq=0;rq<W;rq++){NOLOITER[7*W+rq]=1;NOLOITER[8*W+rq]=1;} /* 출동로에는 하객이 멈춰 서지 않음 */
 var GUESTS=[
-  {c:9,r:25,g:1,seat:1,t:'신부 드레스 봤어요? 진짜 예쁘더라!'},
-  {c:17,r:25,g:0,seat:1,t:'신랑이 길치라던데, 오늘은 제시간에 왔대요.'},
+  {c:9,r:25,g:1,seat:1,t:'성경 고린도전서에 이런 구절이 있대요.<br>“사랑은 오래 참고, 사랑은 온유하며, 시기하지 않는다.”<br>오늘 두 사람한테 꼭 들려주고 싶은 말이에요.'},
+  {c:17,r:25,g:0,seat:1,t:'공자님이 그러셨대요.<br>“군자는 서로 어울리되, 똑같아지려 하지 않는다.”<br>길치 신랑이랑 즉흥파 신부, 딱 그런 사이 아닐까요?'},
   {c:8,r:27,g:3,seat:1,t:'두 사람 사진은 트레비 분수 왼쪽 숲속 이젤에 걸려 있대요.'},
-  {c:18,r:27,g:6,seat:1,t:'허허, 날씨 한번 좋구먼. 식순은 분수 오른쪽 숲속 해시계에 새겨져 있다네.'},
+  {c:18,r:27,g:6,seat:1,t:'허허, 부처님 말씀에 이런 게 있지.<br>“미움은 미움으로 그치지 않고, 오직 사랑으로만 그친다.”<br>살다 다투더라도 이 말만 기억하면 된다네. 아, 식순은 분수 오른쪽 숲속 해시계에 새겨져 있다네.'},
   {c:10,r:27,g:5,seat:1,t:'축의금 계좌는 레드카펫 끝 금빛 우체통에 있대요.'},
   {c:16,r:27,g:8,seat:1,t:'(소곤소곤) 신랑 호감도를 올리면 프러포즈 이야기를 해 준대.'},
   {c:12,r:10,g:2,t:'수성소방서 유리 정문을 조사하면 예식장 위치가 나와요.'},
   {c:19,r:20,g:7,t:'연락처는 레드카펫 끝 전령 비둘기한테 물어보래요. 구구!'},
   {c:5,r:20,g:4,t:'트레비 분수에 동전을 던지면 다시 오게 된대요. 두 사람한테 또 오고 싶네요!'},
-  {c:21,r:20,g:9,t:'스탬프 8개를 다 찍으면 뭔가 특별한 게 나온대요!'}
+  {c:21,r:20,g:9,t:'여덟 장에 숨은 페이지 두 장까지 다 모으면 전서구가 뭔가를 가져온대요!'}
 ];
 GUESTS.forEach(function(g){g.s=g.t;g.k='guest';g.look=GL[g.g];g.hc=g.c;g.hr=g.r;g.x=g.c*T;g.y=g.r*T;g.dir=g.seat?'up':'down';g.moving=false;g.t=0;g.wait=1000+Math.random()*2500;g.step=0;});
 
@@ -1472,6 +1472,7 @@ function drawGuestSign(){
 /* ---- 스탬프 투어, 토스트 ---- */
 function coreCount(){return Object.keys(CORE).filter(function(k){return ST.dex[k];}).length;}
 function secCount(){return Object.keys(SECRET).filter(function(k){return ST.dex[k];}).length;}
+function allDone(){return coreCount()===8&&secCount()===Object.keys(SECRET).length;}
 function hud(){$('dexN').textContent=coreCount();$('secN').textContent=secCount()?'★'+secCount():'';}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},2200);}
 /* 정보를 확인하고 4초 뒤에 스탬프가 찍힘. 그 화면이 열려 있으면 오른쪽 아래에 쾅 찍혀 계속 남고, 닫혔으면 게임 화면 오른쪽 아래에 잠깐 찍힘 */
@@ -1481,8 +1482,8 @@ function doStamp(k){
   if(ST.dex[k])return;ST.dex[k]=1;hud();
   var host=panelOpen&&panel.querySelector('[data-stamp="'+k+'"]');
   if(host)stampMark(host,k,false);stampCard(k);
-  /* 8개를 다 모으면 스탬프 종이 연출이 끝난 뒤 엔딩 */
-  if(coreCount()===8&&!ST.ending){ST.ending=true;endAfterCard=true;}
+  /* 여덟 장과 숨은 페이지까지 모두 모으면, 마지막 책을 덮은 뒤 전서구 엔딩 */
+  if(allDone()&&!ST.ending){ST.ending=true;endAfterCard=true;}
 }
 function stampMark(host,k,anim){var m=document.createElement('div');m.className='stampmark'+(anim?' slam':'');m.innerHTML=stampHtml(k,74,true);host.appendChild(m);if(anim&&!REDUCE){host.classList.remove('thud');void host.offsetWidth;host.classList.add('thud');}}
 /* 스탬프 모양 [그림, 찍는 곳 힌트] */
@@ -1493,7 +1494,7 @@ function stampHtml(k,size,on){
   return '<div class="stamp" style="'+sz+'transform:rotate('+rot+'deg)"><span><i>'+s[0]+'</i><b>'+name+'</b><em>VERSAILLES</em></span></div>';
 }
 function infoStamps(){
-  var h='<p style="text-align:center">정원 곳곳에서 스탬프를 찍을 때마다<br>두 사람 이야기 책이 한 장씩 채워져요.<br>여덟 장을 모두 모으면 책 한 권이 완성돼요.</p><div class="scard">';
+  var h='<p style="text-align:center">정원 곳곳에서 스탬프를 찍을 때마다<br>두 사람 이야기 책이 한 장씩 채워져요.<br>여덟 장과 숨은 페이지 두 장을 모두 모으면<br>전서구가 완성된 책을 가져와요.</p><div class="scard">';
   Object.keys(CORE).forEach(function(k){h+='<div class="scell">'+stampHtml(k,72,ST.dex[k])+'</div>';});
   var nC=coreCount();h+='</div><p class="side">우리의 이야기 '+nC+' / 8장</p><ol class="chs">'+CH.map(function(c,i){return i<nC?'<li><b>제'+(i+1)+'장 '+c.t+'</b><span>'+c.s+'</span><small>“'+c.q+'” — '+c.a+'</small></li>':'<li class="lock">제'+(i+1)+'장 · 아직 펼치지 않은 장</li>';}).join('')+'</ol>';
   h+='<p class="side">숨은 스탬프</p><div class="scard two">';
@@ -1505,7 +1506,8 @@ function infoStamps(){
 var SCQ=[],scBusy=false,endAfterCard=false;
 function stampCard(k){SCQ.push(k);if(!scBusy)nextCard();}
 function nextCard(){
-  var k=SCQ.shift();if(!k){scBusy=false;if(endAfterCard){endAfterCard=false;if(panelOpen)pendingEnding=true;else setTimeout(showEnding,300);}return;}scBusy=true;
+  var k=SCQ.shift();if(!k){scBusy=false;if(endAfterCard){endAfterCard=false;if(panelOpen)pendingEnding=true;else setTimeout(showEnding,300);}
+    else if(coreCount()===8&&!ST.ending){var left=Object.keys(SECRET).length-secCount();toast('숨은 페이지 '+left+'장을 마저 찾으면 전서구가 책을 가져와요');}return;}scBusy=true;
   var keys=Object.keys(CORE),sec=Object.keys(SECRET),isSec=!CORE[k],n=coreCount(),ch=CH[Math.max(0,n-1)];
   function slot(key){return '<div class="sfx-slot" data-k="'+key+'">'+(SECRET[key]?'★':'')+'</div>';}
   var prev=isSec||n<=1?'<div class="bk-front"><span>민준 · 서연<b>우리의 이야기</b></span></div>':'<div class="bk-front pg"><span>제'+(n-1)+'장<b>'+CH[n-2].t+'</b></span></div>';
@@ -1737,7 +1739,7 @@ function interact(){
 }
 function showEndingLetter(){
   sfx('fanfare');
-  showPanel('info','<div class="box rc"><h3>우리의 이야기 · 완결</h3><p class="big">여덟 장을 모두 모았어요</p><p style="text-align:center">당신이 찾아 준 장면들로<br>두 사람의 책 한 권이 완성됐어요.</p><div class="endart" id="endArt"><span>그림을 꺼내는 중…</span></div><ol class="toc" aria-label="목차">'+CH.map(function(c,i){return '<li><i>제'+(i+1)+'장</i>'+c.t+'<small>'+c.a.split(',')[0]+'</small></li>';}).join('')+'</ol><div class="letter" id="endLetter" aria-live="polite"></div><div class="lastpg"><span>제9장</span>이 뒤의 이야기는<br>오늘부터 함께 씁니다.</div><p class="big">'+ddayText()+'</p><p style="text-align:center">'+D.date+'<br>'+D.hall+'</p><div style="text-align:center"><button type="button" class="gbtn" data-close>계속 둘러보기</button> <button type="button" class="gbtn alt" id="endBack">일반 청첩장으로</button></div></div>');
+  showPanel('info','<div class="box rc"><h3>우리의 이야기 · 완결</h3><p class="big">숨은 페이지까지 모두 모았어요</p><p style="text-align:center">당신이 찾아 준 장면들로<br>두 사람의 책 한 권이 완성됐어요.</p><div class="endart" id="endArt"><span>그림을 꺼내는 중…</span></div><ol class="toc" aria-label="목차">'+CH.map(function(c,i){return '<li><i>제'+(i+1)+'장</i>'+c.t+'<small>'+c.a.split(',')[0]+'</small></li>';}).join('')+'</ol><div class="letter" id="endLetter" aria-live="polite"></div><div class="lastpg"><span>제9장</span>이 뒤의 이야기는<br>오늘부터 함께 씁니다.</div><p class="big">'+ddayText()+'</p><p style="text-align:center">'+D.date+'<br>'+D.hall+'</p><div style="text-align:center"><button type="button" class="gbtn" data-close>계속 둘러보기</button> <button type="button" class="gbtn alt" id="endBack">일반 청첩장으로</button></div></div>');
   $('endBack').onclick=function(){closePanel();closeGame();};
   endingArt(function(src){var b=$('endArt');if(!b)return;b.innerHTML='';if(src){var im=new Image();im.alt='함께 선 신랑 민준과 신부 서연의 특별 일러스트';im.src=src;b.appendChild(im);}else{b.textContent='♥';}});
   /* 편지가 위아래로 펼쳐진 뒤, 제목·그림·글·날짜가 차례로 올라옴 */
@@ -1789,7 +1791,7 @@ function showEnding(){
   later(4200,function(){panel.onclick=null;finish();});
 }
 function showIntro(){
-  showPanel('info','<div class="box rc"><h3>베르사유의 초대장</h3><p>당신은 오늘의 하객! 민준과 서연이 정원 레드카펫 끝에서 기다려요.</p><p>가고 싶은 곳이나 사람을 <b>탭</b>하면 걸어가서 말을 걸어요. 노란 <b>!</b>가 뜬 곳에서 <b>스탬프</b>를 찍을 때마다 두 사람 <b>이야기 책</b>이 한 장씩 채워져요. 여덟 장을 모으면 책 한 권이 완성돼요.</p><p>트레비 분수 <b>방명록</b>에 축하 한 줄도 남겨 주세요.</p><div style="text-align:center"><button type="button" class="gbtn" data-close>입장하기</button></div></div>');
+  showPanel('info','<div class="box rc"><h3>베르사유의 초대장</h3><p>당신은 오늘의 하객! 민준과 서연이 정원 레드카펫 끝에서 기다려요.</p><p>가고 싶은 곳이나 사람을 <b>탭</b>하면 걸어가서 말을 걸어요. 노란 <b>!</b>가 뜬 곳에서 <b>스탬프</b>를 찍을 때마다 두 사람 <b>이야기 책</b>이 한 장씩 채워져요. 여덟 장과 숨은 페이지까지 모두 모으면 전서구가 완성된 책을 가져와요.</p><p>트레비 분수 <b>방명록</b>에 축하 한 줄도 남겨 주세요.</p><div style="text-align:center"><button type="button" class="gbtn" data-close>입장하기</button></div></div>');
 }
 
 /* ====== 사운드: 브라우저 안에서 직접 연주 (처음에는 꺼짐) ====== */
