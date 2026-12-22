@@ -350,6 +350,9 @@ html.gaming,html.gaming body,#game *{user-select:none;-webkit-user-select:none;-
 .sfx.thud2 .sfx-inner{animation:thud .3s ease-out .22s}
 .sfx-cap{margin:6px 0 0;text-align:center;font:700 11px/1.3 var(--sans);color:#c8323c}
 .sfx.bk{width:206px}
+.sfx.bk.wait{pointer-events:auto;cursor:pointer}
+.bk-tap{margin:5px 0 0;text-align:center;font:400 10px/1.3 var(--sans);color:#a8874a;opacity:0;transition:opacity .4s}
+.bk.wait .bk-tap{opacity:1;animation:blink 1.4s steps(2) 1s infinite}
 .bk .sfx-inner{position:relative;perspective:900px}
 .bk-page{border-radius:3px 8px 8px 3px;padding:10px 10px 8px;box-shadow:inset 7px 0 8px -6px rgba(90,60,20,.35),0 8px 18px rgba(0,0,0,.28)}
 .bk h4{margin:0 0 4px;font:400 11px/1.2 var(--serif);letter-spacing:.06em;color:#a8874a}
@@ -1512,7 +1515,7 @@ function nextCard(){
   d.innerHTML='<div class="sfx-inner"><div class="bk-page sfx-paper">'+head+
     '<div class="sfx-row">'+keys.map(slot).join('')+'</div>'+
     (isSec||secCount()?'<div class="sfx-row sec">'+sec.map(slot).join('')+'</div>':'')+
-    '<p class="sfx-cap">'+(isSec?'숨은 스탬프 발견!':n+' / 8 · '+CORE[k])+'</p></div>'+
+    '<p class="sfx-cap">'+(isSec?'숨은 스탬프 발견!':n+' / 8 · '+CORE[k])+'</p><p class="bk-tap">탭하면 책을 덮어요</p></div>'+
     '<div class="bk-leaf">'+prev+'<div class="bk-backf"></div></div></div>';
   stage.appendChild(d);
   function stampIn(key,cls){var s=d.querySelector('.sfx-slot[data-k="'+key+'"]');if(!s)return;s.textContent='';s.insertAdjacentHTML('beforeend',stampHtml(key,30,true));s.classList.add(cls);}
@@ -1522,8 +1525,15 @@ function nextCard(){
   var tSlam=fast*(1300+have.length*80);
   setTimeout(function(){sfx('dex');},Math.max(0,tSlam-120));
   setTimeout(function(){stampIn(k,'slam');d.classList.add('thud2');},tSlam);
-  setTimeout(function(){d.classList.add('out');},tSlam+(REDUCE?3600:3400));
-  setTimeout(function(){d.remove();nextCard();},tSlam+(REDUCE?3600:3850));
+  /* 도장이 찍힌 뒤에는 저절로 닫지 않고, 한 번 더 탭하면 책을 덮음 (책이나 게임 화면을 탭. 열린 창 안을 누르는 건 그대로 둠) */
+  var closed=false;
+  function shut(e){
+    if(closed)return;if(e&&e.target&&panel.contains(e.target)&&!d.contains(e.target))return;
+    if(e){e.preventDefault();e.stopPropagation();}
+    closed=true;stage.removeEventListener('pointerdown',shut,true);d.classList.remove('wait');d.classList.add('out');sfx('open');
+    setTimeout(function(){d.remove();nextCard();},REDUCE?0:450);
+  }
+  setTimeout(function(){d.classList.add('wait');stage.addEventListener('pointerdown',shut,true);},tSlam+(REDUCE?0:650));
 }function stampFx(k){
   var d=document.createElement('div');d.className='stampfx';d.innerHTML=stampHtml(k,74,true);
   stage.appendChild(d);setTimeout(function(){d.remove();},2600);
